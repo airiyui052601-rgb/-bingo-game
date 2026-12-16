@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>みんなでビンゴ！</title>
+<style>
+*{box-sizing:border-box} body{font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN",sans-serif;margin:0;background:#fff8ef;color:#333;text-align:center;padding:22px 14px}
+main{max-width:520px;margin:auto;background:white;padding:22px 18px;border-radius:22px;box-shadow:0 5px 22px #0001}
+h1{color:#e66b45;margin:4px 0 8px}.note{font-size:14px;color:#666}
+#inputs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0}
+input{width:100%;font-size:22px;text-align:center;padding:12px 2px;border:2px solid #f0c9b7;border-radius:12px}
+button{border:0;border-radius:12px;padding:12px 18px;font-size:16px;font-weight:bold;background:#ed805c;color:white}
+#board{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:20px 0}
+.cell{aspect-ratio:1;border:2px solid #f0c9b7;background:#fffaf6;color:#333;border-radius:14px;font-size:28px;font-weight:bold;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none}
+.cell.marked{background:#ffd8a8;border-color:#ed805c;color:#a63d22}
+#status{min-height:34px;font-size:21px;font-weight:bold;color:#df603b;margin:12px 0}
+.hidden{display:none}
+</style>
+</head>
+<body><main>
+<h1>🎁 みんなでビンゴ！</h1>
+<p class="note">好きな数字を1〜30から9個選んでね。数字をタップするとチェックできます。</p>
+<section id="setup">
+<div id="inputs"></div>
+<button onclick="makeCard()">ビンゴカードを作る</button>
+<p id="error" class="note" style="color:#d33"></p>
+</section>
+<section id="game" class="hidden">
+<div id="board"></div>
+<div id="status">発表された数字をタップしてね！</div>
+<button onclick="resetMarks()">チェックをリセット</button>
+<button onclick="editCard()" style="background:#888;margin-left:6px">数字を選び直す</button>
+</section>
+</main>
+<script>
+const inputs=document.getElementById('inputs');
+for(let i=0;i<9;i++){const x=document.createElement('input');x.type='number';x.min=1;x.max=30;x.placeholder='数字';x.inputMode='numeric';inputs.appendChild(x)}
+let values=[];
+function makeCard(){
+ const nums=[...inputs.querySelectorAll('input')].map(x=>Number(x.value));
+ const err=document.getElementById('error');
+ if(nums.some(n=>!Number.isInteger(n)||n<1||n>30)){err.textContent='1〜30の数字を9個入力してね。';return}
+ if(new Set(nums).size!==9){err.textContent='同じ数字は使えないよ。9個すべて違う数字にしてね。';return}
+ values=nums;err.textContent='';
+ document.getElementById('setup').classList.add('hidden');document.getElementById('game').classList.remove('hidden');
+ const board=document.getElementById('board');board.innerHTML='';
+ values.forEach((n,i)=>{const c=document.createElement('div');c.className='cell';c.textContent=n;c.onclick=()=>{c.classList.toggle('marked');checkBingo()};board.appendChild(c)});
+ document.getElementById('status').textContent='発表された数字をタップしてね！';
+}
+function checkBingo(){
+ const cells=[...document.querySelectorAll('.cell')];const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+ const win=lines.some(line=>line.every(i=>cells[i].classList.contains('marked')));
+ document.getElementById('status').textContent=win?'🎉 ビンゴ！！景品を選んでね！':'発表された数字をタップしてね！';
+}
+function resetMarks(){document.querySelectorAll('.cell').forEach(c=>c.classList.remove('marked'));checkBingo()}
+function editCard(){document.getElementById('game').classList.add('hidden');document.getElementById('setup').classList.remove('hidden')}
+</script></body></html>
